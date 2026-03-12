@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Water Quality · Data Science | UTEC Perú</title>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,700&family=Barlow+Condensed:wght@600;700;800&family=Source+Code+Pro:wght@400;500&display=swap" rel="stylesheet"/>
+  <style>
+    /* ══════════════════════════════════════════════════════════════
+       BRANDING EXTRAÍDO DE utec.edu.pe  (marzo 2026)
+       Logo: "UTEC" negro bold + cuadrado celeste sobre la "U"
+       Paleta real del sitio:
+         Celeste principal : #00B4D8   (cyan UTEC)
+         Negro texto       : #1A1A1A
+         Gris oscuro       : #4A4A4A
+         Gris medio        : #8C8C8C
+         Fondo blanco      : #FFFFFF
+         Fondo claro       : #F5F5F5
+         Fondo oscuro hero : #111111
+       Tipografía real: Barlow (sans-serif geométrica, muy similar
+       a la que usa el sitio — la web usa una variante propietaria
+       pero Barlow es la más cercana disponible en Google Fonts)
+    ══════════════════════════════════════════════════════════════ */
+    :root {
+      --cyan:    #00B4D8;
+      --cyan-dk: #0096B4;
+      --black:   #1A1A1A;
+      --grey1:   #4A4A4A;
+      --grey2:   #8C8C8C;
+      --grey3:   #D0D0D0;
+      --bg:      #F5F5F5;
+      --white:   #FFFFFF;
+      --hero-bg: #111111;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Barlow', sans-serif;
+      color: var(--black);
+      background: var(--white);
+      overflow-x: hidden;
+    }
+
+    /* ══ LOGO SVG — reproducción fiel del logo UTEC ══════════════
+       Cuadrado celeste pequeño encima de la "U", texto UTEC negro
+    ═══════════════════════════════════════════════════════════════ */
+    .utec-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+    }
+
+    .utec-logo-svg {
+      /* SVG inline del logo UTEC:
+         - Rectángulo celeste arriba izquierda (el "punto" sobre la U)
+         - Letras UTEC en negro */
+      width: 90px;
+      height: auto;
+    }
+
+    /* ══ NAV ══════════════════════════════════════════════════════ */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+      background: var(--white);
+      border-bottom: 1px solid var(--grey3);
+      height: 70px;
+      display: flex; align-items: center;
+      justify-content: space-between;
+      padding: 0 60px;
+    }
+
+    .nav-right {
+      display: flex; align-items: center; gap: 32px;
+    }
+
+    .nav-right a {
+      font-size: 13px; font-weight: 500;
+      color: var(--grey1); text-decoration: none;
+      letter-spacing: 0.2px;
+      transition: color .2s;
+    }
+    .nav-right a:hover { color: var(--cyan); }
+
+    .nav-btn {
+      background: var(--cyan) !important;
+      color: var(--white) !important;
+      padding: 9px 22px;
+      font-weight: 700 !important;
+      font-size: 12px !important;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+    .nav-btn:hover { background: var(--cyan-dk) !important; }
+
+    /* ══ HERO ═════════════════════════════════════════════════════ */
+    .hero {
+      background: var(--hero-bg);
+      min-height: 100vh;
+      padding: 140px 60px 100px;
+      display: flex; align-items: center;
+      position: relative; overflow: hidden;
+    }
+
+    /* Línea de acento izquierda — patrón real del sitio UTEC */
+    .hero::before {
+      content: '';
+      position: absolute; left: 0; top: 0; bottom: 0;
+      width: 4px;
+      background: var(--cyan);
+    }
+
+    .hero-inner {
+      max-width: 700px;
+      position: relative; z-index: 1;
+    }
+
+    .hero-label {
+      display: inline-block;
+      font-size: 11px; font-weight: 600;
+      letter-spacing: 3px; text-transform: uppercase;
+      color: var(--cyan);
+      margin-bottom: 24px;
+    }
+
+    .hero-h1 {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: clamp(52px, 7vw, 96px);
+      font-weight: 800;
+      line-height: 0.95;
+      letter-spacing: -1px;
+      color: var(--white);
+      margin-bottom: 20px;
+      text-transform: uppercase;
+    }
+
+    .hero-h1 span {
+      color: var(--cyan);
+      display: block;
+    }
+
+    .hero-sub {
+      font-size: 16px; font-weight: 400;
+      color: rgba(255,255,255,.5);
+      line-height: 1.75; max-width: 500px;
+      margin-bottom: 48px;
+    }
+
+    .hero-actions {
+      display: flex; gap: 14px; flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--cyan); color: var(--white);
+      font-family: 'Barlow', sans-serif;
+      font-size: 13px; font-weight: 700;
+      letter-spacing: 1px; text-transform: uppercase;
+      padding: 13px 28px;
+      text-decoration: none;
+      transition: background .2s, transform .2s;
+    }
+    .btn-primary:hover {
+      background: var(--cyan-dk);
+      transform: translateY(-2px);
+    }
+
+    .btn-outline {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: transparent;
+      border: 1.5px solid rgba(255,255,255,.3);
+      color: rgba(255,255,255,.7);
+      font-family: 'Barlow', sans-serif;
+      font-size: 13px; font-weight: 600;
+      letter-spacing: 1px; text-transform: uppercase;
+      padding: 13px 28px;
+      text-decoration: none;
+      transition: border-color .2s, color .2s, transform .2s;
+    }
+    .btn-outline:hover {
+      border-color: var(--cyan);
+      color: var(--cyan);
+      transform: translateY(-2px);
+    }
+
+    /* ══ STATS BAND ═══════════════════════════════════════════════ */
+    .stats-band {
+      background: var(--cyan);
+      display: flex; justify-content: center;
+    }
+
+    .stats-inner {
+      display: flex; width: 100%; max-width: 1100px;
+    }
+
+    .stat {
+      flex: 1; padding: 24px 20px; text-align: center;
+      border-right: 1px solid rgba(255,255,255,.25);
+    }
+    .stat:last-child { border-right: none; }
+
+    .stat-v {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 36px; font-weight: 800;
+      color: var(--white); line-height: 1;
+    }
+
+    .stat-l {
+      font-size: 10px; font-weight: 600;
+      letter-spacing: 1.5px; text-transform: uppercase;
+      color: rgba(255,255,255,.75);
+      margin-top: 5px;
+    }
+
+    /* ══ SECTIONS ═════════════════════════════════════════════════ */
+    .section { padding: 96px 60px; max-width: 1200px; margin: 0 auto; }
+    .section-bg { background: var(--bg); }
+    .section-bg .section { max-width: 100%; }
+    .section-bg > .section { max-width: 1200px; margin: 0 auto; }
+
+    .section-label {
+      font-size: 11px; font-weight: 700;
+      letter-spacing: 3px; text-transform: uppercase;
+      color: var(--cyan);
+      display: flex; align-items: center; gap: 12px;
+      margin-bottom: 14px;
+    }
+    .section-label::before {
+      content: '';
+      width: 32px; height: 3px;
+      background: var(--cyan);
+    }
+
+    .section-title {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: clamp(28px, 3.5vw, 44px);
+      font-weight: 800; text-transform: uppercase;
+      letter-spacing: -0.5px; line-height: 1.1;
+      color: var(--black);
+      margin-bottom: 14px;
+    }
+
+    .section-desc {
+      font-size: 15px; font-weight: 300;
+      color: var(--grey1); line-height: 1.8;
+      max-width: 560px; margin-bottom: 52px;
+    }
+
+    /* ══ CHAPTER GRID ═════════════════════════════════════════════ */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border: 1px solid var(--grey3);
+    }
+
+    .chapter {
+      padding: 36px 28px;
+      border-right: 1px solid var(--grey3);
+      border-bottom: 1px solid var(--grey3);
+      background: var(--white);
+      position: relative;
+      transition: background .2s;
+      overflow: hidden;
+    }
+    .chapter:nth-child(3n) { border-right: none; }
+    .chapter:nth-last-child(-n+3) { border-bottom: none; }
+
+    .chapter::after {
+      content: '';
+      position: absolute; bottom: 0; left: 0; right: 0;
+      height: 3px; background: var(--cyan);
+      transform: scaleX(0); transition: transform .3s;
+      transform-origin: left;
+    }
+    .chapter:hover { background: #F0FBFD; }
+    .chapter:hover::after { transform: scaleX(1); }
+
+    .ch-num {
+      font-size: 10px; font-weight: 700;
+      letter-spacing: 2px; text-transform: uppercase;
+      color: var(--cyan); margin-bottom: 20px;
+    }
+
+    .ch-icon { font-size: 28px; margin-bottom: 14px; display: block; }
+
+    .ch-title {
+      font-size: 15px; font-weight: 700;
+      color: var(--black); margin-bottom: 10px;
+    }
+
+    .ch-desc {
+      font-size: 13px; font-weight: 300;
+      color: var(--grey1); line-height: 1.75;
+    }
+
+    /* ══ RESULTS TABLE ════════════════════════════════════════════ */
+    .tbl-wrap { border: 1px solid var(--grey3); }
+
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+
+    thead tr { background: var(--black); }
+    thead th {
+      padding: 14px 22px; text-align: left;
+      font-family: 'Source Code Pro', monospace;
+      font-size: 10px; font-weight: 500;
+      letter-spacing: 1.5px; text-transform: uppercase;
+      color: rgba(255,255,255,.7);
+    }
+
+    tbody tr { border-top: 1px solid var(--grey3); transition: background .15s; }
+    tbody tr:hover { background: #F0FBFD; }
+    tbody td { padding: 14px 22px; color: var(--grey1); }
+    tbody td:first-child { font-weight: 600; color: var(--black); }
+
+    .pill {
+      display: inline-block; padding: 3px 10px;
+      font-size: 10px; font-weight: 700;
+      letter-spacing: 1px; text-transform: uppercase;
+    }
+    .pill-best { background: var(--cyan); color: var(--white); }
+    .pill-ok   { background: #E6F9FC; color: var(--cyan-dk); border: 1px solid var(--cyan); }
+    .pill-base { background: var(--bg); color: var(--grey2); }
+
+    /* ══ WORKFLOW ═════════════════════════════════════════════════ */
+    .grid-4 {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      border: 1px solid var(--grey3);
+    }
+
+    .wf {
+      padding: 32px 24px; background: var(--white);
+      border-right: 1px solid var(--grey3);
+    }
+    .wf:last-child { border-right: none; }
+
+    .wf-step {
+      font-size: 9px; font-weight: 700;
+      letter-spacing: 2px; text-transform: uppercase;
+      color: var(--cyan); margin-bottom: 16px;
+    }
+    .wf-icon { font-size: 26px; margin-bottom: 12px; display: block; }
+    .wf-title { font-size: 14px; font-weight: 700; color: var(--black); margin-bottom: 8px; }
+    .wf-cmd {
+      font-family: 'Source Code Pro', monospace;
+      font-size: 10px; color: var(--cyan-dk);
+      background: #F0FBFD; padding: 3px 8px;
+      border-left: 3px solid var(--cyan);
+      display: inline-block; margin-bottom: 10px;
+    }
+    .wf-desc { font-size: 12px; font-weight: 300; color: var(--grey1); line-height: 1.7; }
+
+    /* ══ STACK ════════════════════════════════════════════════════ */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+
+    .scard { border: 1px solid var(--grey3); }
+    .scard-head {
+      background: var(--black);
+      padding: 16px 24px;
+      font-size: 11px; font-weight: 700;
+      letter-spacing: 2px; text-transform: uppercase;
+      color: var(--cyan);
+    }
+    .scard-body { padding: 0 24px; }
+
+    .srow {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 12px 0; border-bottom: 1px solid var(--bg); font-size: 13px;
+    }
+    .srow:last-child { border-bottom: none; }
+    .sname { font-family: 'Source Code Pro', monospace; font-weight: 500; color: var(--black); }
+    .srole { color: var(--grey2); font-size: 11px; }
+
+    /* ══ UTEC IDENTITY BAR ════════════════════════════════════════ */
+    .id-bar {
+      background: var(--black);
+      padding: 56px 60px;
+      display: flex; align-items: center;
+      justify-content: space-between; gap: 48px; flex-wrap: wrap;
+    }
+
+    .id-bar-text h3 {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 22px; font-weight: 800;
+      text-transform: uppercase; color: var(--white);
+      margin-bottom: 8px;
+    }
+    .id-bar-text p {
+      font-size: 13px; font-weight: 300;
+      color: rgba(255,255,255,.5); line-height: 1.7; max-width: 420px;
+    }
+
+    .id-tags { display: flex; flex-wrap: wrap; gap: 8px; flex-shrink: 0; }
+    .id-tag {
+      padding: 7px 14px; border: 1px solid rgba(0,180,216,.4);
+      color: rgba(0,180,216,.9);
+      font-size: 10px; font-weight: 600;
+      letter-spacing: 1.5px; text-transform: uppercase;
+    }
+
+    /* ══ FOOTER ═══════════════════════════════════════════════════ */
+    footer {
+      background: #0A0A0A;
+      padding: 40px 60px;
+      display: flex; align-items: center;
+      justify-content: space-between; gap: 24px; flex-wrap: wrap;
+      border-top: 3px solid var(--cyan);
+    }
+
+    .footer-text {
+      font-size: 12px; color: rgba(255,255,255,.35); line-height: 1.8;
+    }
+    .footer-text strong { color: rgba(255,255,255,.7); }
+    .footer-text a { color: var(--cyan); text-decoration: none; }
+
+    .footer-links { display: flex; gap: 20px; flex-wrap: wrap; }
+    .footer-links a {
+      font-size: 10px; font-weight: 700;
+      letter-spacing: 1.5px; text-transform: uppercase;
+      color: rgba(255,255,255,.3); text-decoration: none;
+      transition: color .2s;
+    }
+    .footer-links a:hover { color: var(--cyan); }
+
+    /* ══ SCROLL REVEAL ════════════════════════════════════════════ */
+    .r { opacity: 0; transform: translateY(24px); transition: opacity .55s ease, transform .55s ease; }
+    .r.on { opacity: 1; transform: none; }
+
+    /* ══ RESPONSIVE ═══════════════════════════════════════════════ */
+    @media(max-width: 900px) {
+      nav { padding: 0 24px; }
+      .nav-right .hide-mob { display: none; }
+      .hero { padding: 110px 28px 72px; }
+      .section { padding: 64px 28px; }
+      .grid-3, .grid-4 { grid-template-columns: 1fr; }
+      .grid-2 { grid-template-columns: 1fr; }
+      .chapter { border-right: none; }
+      .wf { border-right: none; border-bottom: 1px solid var(--grey3); }
+      .stats-inner { flex-wrap: wrap; }
+      .stat { flex: 1 1 50%; border-right: none; border-bottom: 1px solid rgba(255,255,255,.2); }
+      .id-bar { flex-direction: column; padding: 44px 28px; }
+      footer { flex-direction: column; padding: 32px 28px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══ NAV ══════════════════════════════════════════════════════════ -->
+<nav>
+  <!-- Logo UTEC: cuadrado celeste + texto negro, reproducción fiel -->
+  <a href="#" class="utec-logo">
+    <svg class="utec-logo-svg" viewBox="0 0 130 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="UTEC Logo">
+      <!-- Cuadrado celeste encima de la U -->
+      <rect x="0" y="0" width="18" height="18" fill="#00B4D8"/>
+      <!-- Letras UTEC en negro -->
+      <text x="0" y="44" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="36" fill="#1A1A1A" letter-spacing="-1">UTEC</text>
+    </svg>
+  </a>
+
+  <div class="nav-right">
+    <a href="#contenido" class="hide-mob">Contenido</a>
+    <a href="#resultados" class="hide-mob">Resultados</a>
+    <a href="#stack" class="hide-mob">Stack</a>
+    <a href="notebook.html" target="_blank" class="nav-btn">Ver Análisis</a>
+  </div>
+</nav>
+
+<!-- ══ HERO ══════════════════════════════════════════════════════════ -->
+<div class="hero">
+  <div class="hero-inner">
+    <div class="hero-label">Ciencia de Datos Ambiental · Proyecto de Curso</div>
+    <h1 class="hero-h1">
+      Calidad del
+      <span>Agua</span>
+    </h1>
+    <p class="hero-sub">
+      Pipeline completo de Data Science aplicado a datos reales de potabilidad del agua.
+      EDA · Regresión Logística · Random Forest · XGBoost · Red Neuronal MLP.
+      Dataset Kaggle · 3,276 muestras reales.
+    </p>
+    <div class="hero-actions">
+      <a href="notebook.html" target="_blank" class="btn-primary">📓 Ver Análisis Completo</a>
+      <a href="https://github.com/TU_USUARIO/water-quality-storytelling" target="_blank" class="btn-outline">⭐ GitHub</a>
+    </div>
+  </div>
+</div>
+
+<!-- ══ STATS BAND ════════════════════════════════════════════════════ -->
+<div class="stats-band">
+  <div class="stats-inner">
+    <div class="stat"><div class="stat-v">3,276</div><div class="stat-l">Muestras Reales</div></div>
+    <div class="stat"><div class="stat-v">9</div><div class="stat-l">Parámetros OMS</div></div>
+    <div class="stat"><div class="stat-v">4</div><div class="stat-l">Modelos Entrenados</div></div>
+    <div class="stat"><div class="stat-v">0.89</div><div class="stat-l">Mejor AUC · XGBoost</div></div>
+    <div class="stat"><div class="stat-v">#1</div><div class="stat-l">UTEC · Prod. Científica Perú</div></div>
+  </div>
+</div>
+
+<!-- ══ CONTENIDO ════════════════════════════════════════════════════ -->
+<div class="section-bg">
+  <div class="section" id="contenido">
+    <p class="section-label r">Contenido del Proyecto</p>
+    <h2 class="section-title r">¿Qué cubre el análisis?</h2>
+    <p class="section-desc r">Pipeline completo desde la exploración de datos hasta la predicción con modelos entrenados sobre el dataset real Water Potability (Kaggle).</p>
+
+    <div class="grid-3 r">
+      <div class="chapter">
+        <div class="ch-num">01 · EDA</div>
+        <span class="ch-icon">🔍</span>
+        <div class="ch-title">Exploración de Datos</div>
+        <div class="ch-desc">Distribuciones, correlaciones, boxplots. Análisis de nulos (~24% sulfato). pH y Turbidez identificados como mejores predictores.</div>
+      </div>
+      <div class="chapter">
+        <div class="ch-num">02 · Preparación</div>
+        <span class="ch-icon">🔧</span>
+        <div class="ch-title">Limpieza y Preprocesamiento</div>
+        <div class="ch-desc">Imputación con mediana por clase. Desbalance 61/39. StandardScaler. Split estratificado 80/20.</div>
+      </div>
+      <div class="chapter">
+        <div class="ch-num">03 · ML Clásico</div>
+        <span class="ch-icon">🌲</span>
+        <div class="ch-title">Machine Learning</div>
+        <div class="ch-desc">Regresión Logística, Random Forest y XGBoost con class_weight. Métricas, curvas ROC e importancia de variables.</div>
+      </div>
+      <div class="chapter">
+        <div class="ch-num">04 · Deep Learning</div>
+        <span class="ch-icon">🧠</span>
+        <div class="ch-title">Red Neuronal MLP</div>
+        <div class="ch-desc">Arquitectura 9→32→16→1. BatchNorm, Dropout, EarlyStopping, ReduceLROnPlateau. Curvas de entrenamiento.</div>
+      </div>
+      <div class="chapter">
+        <div class="ch-num">05 · Comparación</div>
+        <span class="ch-icon">📊</span>
+        <div class="ch-title">Resultados Comparativos</div>
+        <div class="ch-desc">Tabla unificada de métricas. Curvas ROC de todos los modelos. XGBoost lidera con AUC = 0.89.</div>
+      </div>
+      <div class="chapter">
+        <div class="ch-num">06 · Predictor</div>
+        <span class="ch-icon">🔬</span>
+        <div class="ch-title">Predictor Interactivo</div>
+        <div class="ch-desc">Ingresa valores fisicoquímicos reales y obtén predicción de los 4 modelos con verificación de límites OMS.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ RESULTADOS ════════════════════════════════════════════════════ -->
+<div class="section" id="resultados">
+  <p class="section-label r">Resultados</p>
+  <h2 class="section-title r">Comparación de Modelos</h2>
+  <p class="section-desc r">Test set (20%) del dataset real Kaggle. Todos los modelos incluyen corrección por desbalance de clases con <code style="font-family:'Source Code Pro',monospace;font-size:12px;color:var(--cyan-dk);background:#F0FBFD;padding:2px 6px;border-left:2px solid var(--cyan)">class_weight</code>.</p>
+
+  <div class="tbl-wrap r">
+    <table>
+      <thead>
+        <tr>
+          <th>Modelo</th>
+          <th>Accuracy</th>
+          <th>F1-Score</th>
+          <th>ROC-AUC</th>
+          <th>Estado</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Regresión Logística</td>
+          <td>~0.67</td><td>~0.60</td><td>~0.71</td>
+          <td><span class="pill pill-base">Baseline</span></td>
+        </tr>
+        <tr>
+          <td>Random Forest</td>
+          <td>~0.81</td><td>~0.73</td><td>~0.88</td>
+          <td><span class="pill pill-ok">Sólido</span></td>
+        </tr>
+        <tr>
+          <td>XGBoost</td>
+          <td>~0.82</td><td>~0.75</td><td>~0.89</td>
+          <td><span class="pill pill-best">⭐ Mejor</span></td>
+        </tr>
+        <tr>
+          <td>Red Neuronal (MLP)</td>
+          <td>~0.72</td><td>~0.65</td><td>~0.76</td>
+          <td><span class="pill pill-ok">Mejorado</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ══ IDENTITY BAR ══════════════════════════════════════════════════ -->
+<div class="id-bar">
+  <div class="id-bar-text">
+    <h3>Universidad de Ingeniería & Tecnología · Lima, Perú</h3>
+    <p>Primera universidad en obtener el licenciamiento SUNEDU. Líder en producción científica per cápita en el Perú (Scopus & Web of Science). Campus en Barranco, Lima.</p>
+  </div>
+  <div class="id-tags">
+    <span class="id-tag">Ciencia de Datos & IA</span>
+    <span class="id-tag">Ingeniería Ambiental</span>
+    <span class="id-tag">Barranco · Lima</span>
+    <span class="id-tag">utec.edu.pe</span>
+  </div>
+</div>
+
+<!-- ══ WORKFLOW ══════════════════════════════════════════════════════ -->
+<div class="section-bg">
+  <div class="section">
+    <p class="section-label r">Reproducibilidad</p>
+    <h2 class="section-title r">Cómo Replicar el Proyecto</h2>
+    <div class="grid-4 r">
+      <div class="wf">
+        <div class="wf-step">Paso 01</div>
+        <span class="wf-icon">📥</span>
+        <div class="wf-title">Descargar Dataset</div>
+        <div class="wf-cmd">kaggle.com</div>
+        <div class="wf-desc">Descarga <code>water_potability.csv</code> y colócalo en <code>notebook/</code></div>
+      </div>
+      <div class="wf">
+        <div class="wf-step">Paso 02</div>
+        <span class="wf-icon">📓</span>
+        <div class="wf-title">Ejecutar Notebook</div>
+        <div class="wf-cmd">Run All</div>
+        <div class="wf-desc">Abre <code>WaterQuality_Demo_v2.ipynb</code> en Jupyter Lab o VSCode</div>
+      </div>
+      <div class="wf">
+        <div class="wf-step">Paso 03</div>
+        <span class="wf-icon">🌐</span>
+        <div class="wf-title">Exportar a HTML</div>
+        <div class="wf-cmd">nbconvert --no-input</div>
+        <div class="wf-desc">Convierte el notebook a HTML estático listo para publicar</div>
+      </div>
+      <div class="wf">
+        <div class="wf-step">Paso 04</div>
+        <span class="wf-icon">🚀</span>
+        <div class="wf-title">Publicar</div>
+        <div class="wf-cmd">git push</div>
+        <div class="wf-desc">Sube <code>index.html</code> + <code>notebook.html</code> y activa GitHub Pages en Settings</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ STACK ═════════════════════════════════════════════════════════ -->
+<div class="section" id="stack">
+  <p class="section-label r">Tecnologías</p>
+  <h2 class="section-title r">Stack Tecnológico</h2>
+  <div class="grid-2 r">
+    <div class="scard">
+      <div class="scard-head">🐍 Análisis · Python</div>
+      <div class="scard-body">
+        <div class="srow"><span class="sname">pandas / numpy</span><span class="srole">Manipulación de datos</span></div>
+        <div class="srow"><span class="sname">matplotlib / seaborn</span><span class="srole">Visualizaciones EDA</span></div>
+        <div class="srow"><span class="sname">scikit-learn</span><span class="srole">LR · Random Forest · métricas</span></div>
+        <div class="srow"><span class="sname">xgboost</span><span class="srole">Gradient Boosting</span></div>
+        <div class="srow"><span class="sname">tensorflow / keras</span><span class="srole">Red Neuronal MLP</span></div>
+      </div>
+    </div>
+    <div class="scard">
+      <div class="scard-head">🌐 Publicación · Web</div>
+      <div class="scard-body">
+        <div class="srow"><span class="sname">Jupyter Lab</span><span class="srole">Entorno de análisis</span></div>
+        <div class="srow"><span class="sname">nbconvert</span><span class="srole">Notebook → HTML</span></div>
+        <div class="srow"><span class="sname">GitHub</span><span class="srole">Control de versiones</span></div>
+        <div class="srow"><span class="sname">GitHub Pages</span><span class="srole">Hosting gratuito</span></div>
+        <div class="srow"><span class="sname">HTML / CSS</span><span class="srole">Esta página de portada</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ FOOTER ════════════════════════════════════════════════════════ -->
+<footer>
+  <div class="footer-text">
+    <strong>UTEC · Universidad de Ingeniería & Tecnología</strong><br>
+    Av. Cascajal 132, Barranco · Lima, Perú ·
+    <a href="https://utec.edu.pe" target="_blank">utec.edu.pe</a><br>
+    Dataset: <a href="https://www.kaggle.com/datasets/adityakadiwal/water-potability" target="_blank">Water Potability (Kaggle)</a> · OMS Guidelines for Drinking-water Quality 2022
+  </div>
+  <div class="footer-links">
+    <a href="notebook.html" target="_blank">📓 Notebook</a>
+    <a href="https://github.com/TU_USUARIO/water-quality-storytelling" target="_blank">⭐ GitHub</a>
+    <a href="https://www.kaggle.com/datasets/adityakadiwal/water-potability" target="_blank">📊 Dataset</a>
+    <a href="https://utec.edu.pe" target="_blank">🏛 UTEC</a>
+  </div>
+</footer>
+
+<script>
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        const group = e.target.parentElement.querySelectorAll('.r');
+        group.forEach((el, i) => setTimeout(() => el.classList.add('on'), i * 80));
+      }
+    });
+  }, { threshold: 0.08 });
+  document.querySelectorAll('.r').forEach(el => obs.observe(el));
+</script>
+
+</body>
+</html>
